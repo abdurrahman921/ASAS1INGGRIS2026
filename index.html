@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASESMEN SUMATIF AKHIR SEMESTER KELAS 9 SMPN 3 GUNUNG JATI</title>
+
+<style>
+body{margin:0;font-family:Arial;background:#f1f3f6;}
+.header{
+background:#1a237e;color:white;padding:15px;
+display:flex;justify-content:space-between;
+}
+.container{display:flex;height:calc(100vh - 60px);}
+.sidebar{
+width:230px;background:white;padding:10px;
+overflow-y:auto;border-right:1px solid #ccc;
+}
+.sidebar button{
+width:45px;height:45px;margin:5px;
+border:none;background:#e0e0e0;cursor:pointer;font-weight:bold;
+}
+.sidebar button.answered{
+background:#1a237e;color:white;
+}
+.content{flex:1;padding:30px;}
+.option{margin:8px 0;}
+.hidden{display:none;}
+.timer{font-weight:bold;}
+</style>
+</head>
+
+<body>
+
+<div id="welcome" style="text-align:center;padding:60px;">
+<h1>ASESMEN SUMATIF AKHIR SEMESTER</h1>
+<h2>ASAS BAHASA INGGRIS</h2>
+<h3>SMPN 3 GUNUNGJATI</h3>
+<input type="text" id="nama" placeholder="Masukkan Nama" style="padding:10px;width:250px;">
+<br><br>
+<input type="text" id="kelas" placeholder="Masukkan Kelas (Contoh: X-A)" style="padding:10px;width:250px;">
+<br><br>
+<input type="text" id="nomertes" placeholder="Masukkan Nomer Tes" style="padding:10px;width:250px;">
+<br><br>
+<button onclick="mulaiUjian()">Mulai Ujian</button>
+</div>
+
+<div id="exam" class="hidden">
+<div class="header">
+<div>ASAS KELAS 9</div>
+<div class="timer">Sisa Waktu: <span id="time">90:00</span></div>
+</div>
+
+<div class="container">
+<div class="sidebar" id="nomorSoal"></div>
+<div class="content">
+<h3 id="soalText"></h3>
+<div id="opsi"></div>
+<br>
+<button onclick="prev()">Sebelumnya</button>
+<button onclick="next()">Selanjutnya</button>
+<button onclick="selesai()">Selesai</button>
+</div>
+</div>
+</div>
+
+<div id="hasil" class="hidden" style="text-align:center;padding:60px;">
+<h2>UJIAN SELESAI</h2>
+<h3 id="nilai"></h3>
+<br>
+<button onclick="keluar()">KELUAR UJIAN</button>
+</div>
+
+<script>
+
+// ================== 50 SOAL ==================
+const soal = [
+  {
+    q: `Borobudur Temple\nBorobudur is one of the most famous temples in Indonesia. It is located in Magelang, Central Java. The temple was built in the ninth century.\nBorobudur has many beautiful stone carvings and stupas. Many tourists visit this temple every year. It is a wonderful historical place.\n\n1. What is Borobudur?`,
+    o: ["A museum", "A temple", "A beach", "A mountain"],
+    a: 1
+  },
+  {
+    q: `Where is Borobudur located?`,
+    o: ["Bandung", "Yogyakarta", "Magelang", "Jakarta"],
+    a: 2
+  },
+  {
+    q: `When was Borobudur built?`,
+    o: ["In the seventh century", "In the eighth century", "In the ninth century", "In the tenth century"],
+    a: 2
+  },
+  {
+    q: `What can visitors see at Borobudur?`,
+    o: ["Stone carvings and stupas", "Beautiful beaches", "Large animals", "Modern buildings"],
+    a: 0
+  },
+  {
+    q: `The word "famous" has a similar meaning to ....`,
+    o: ["Unknown", "Popular", "Difficult", "Strange"],
+    a: 1
+  },
+  {
+    q: `What is the purpose of descriptive text?`,
+    o: ["To tell past experiences", "To describe a particular person, place, or thing", "To explain how to make something", "To entertain readers with a story"],
+    a: 1
+  },
+  {
+    q: `What is the generic structure of descriptive text?`,
+    o: ["Orientation and complication", "Goal and steps", "Identification and description", "Thesis and arguments"],
+    a: 2
+  },
+  {
+    q: `My First Day at School\nYesterday was my first day at a new school. I felt nervous because I did not know anyone.\nWhen I entered the classroom, a friendly student greeted me. His name was Andi. He introduced me to his friends. They were very kind and helpful.\nDuring the break, we played football together. I enjoyed my first day very much. I hope I can make many new friends.\n\n8. When did the writer have the first day at a new school?`,
+    o: ["Yesterday", "Last week", "Last month", "Last year"],
+    a: 0
+  },
+  {
+    q: `How did the writer feel at first?`,
+    o: ["Excited", "Nervous", "Angry", "Bored"],
+    a: 1
+  },
+  {
+    q: `Who greeted the writer?`,
+    o: ["His teacher", "His father", "Andi", "His brother"],
+    a: 2
+  },
+  {
+    q: `What did they do during the break?`,
+    o: ["Played football", "Studied English", "Read books", "Ate lunch"],
+    a: 0
+  },
+  {
+    q: `What does the writer hope?`,
+    o: ["To go home", "To change school", "To make many new friends", "To meet his parents"],
+    a: 2
+  },
+  {
+    q: `What is the purpose of recount text?`,
+    o: ["To describe something", "To retell past experiences or events", "To explain how to make something", "To persuade readers"],
+    a: 1
+  },
+  {
+    q: `What is the generic structure of recount text?`,
+    o: ["Identification and description", "Orientation, events, reorientation", "Goal and materials", "Complication and resolution"],
+    a: 1
+  },
+  {
+    q: `The Golden Egg\nOnce upon a time, there lived a farmer who had a goose. Every day, the goose laid one golden egg.\nThe farmer was very happy because he became rich by selling the golden eggs. However, he became greedy. He thought that the goose must have a lot of gold inside its body.\nOne day, he decided to kill the goose to get all the gold at once. But when he opened its body, he found nothing.\nThe farmer felt very sad. He realized that his greed had made him lose his valuable goose.\n\n15. What animal did the farmer have?`,
+    o: ["A chicken", "A duck", "A goose", "A cow"],
+    a: 2
+  },
+  {
+    q: `What did the goose produce every day?`,
+    o: ["A silver egg", "A golden egg", "A white egg", "A magic stone"],
+    a: 1
+  },
+  {
+    q: `Why did the farmer kill the goose?`,
+    o: ["He was hungry.", "He was angry.", "He wanted all the gold inside it.", "He wanted to sell it."],
+    a: 2
+  },
+  {
+    q: `What did the farmer find inside the goose?`,
+    o: ["A lot of gold", "A golden egg", "Nothing", "A silver coin"],
+    a: 2
+  },
+  {
+    q: `What can we learn from the story?`,
+    o: ["Greed can bring bad results.", "Money is everything.", "Animals are dangerous.", "We must always be rich."],
+    a: 0
+  },
+  {
+    q: `What is the purpose of narrative text?`,
+    o: ["To describe a particular person.", "To entertain the readers.", "To explain how to make something.", "To give instructions."],
+    a: 1
+  },
+  {
+    q: `What is the generic structure of narrative text?`,
+    o: ["Identification – Description", "Orientation – Events – Reorientation", "Orientation – Complication – Resolution", "Goal – Materials – Steps"],
+    a: 2
+  },
+  {
+    q: `Identify the noun group in this sentence: "The tall boy is my brother."`,
+    o: ["Is my", "Tall boy", "The tall boy", "My brother is"],
+    a: 2
+  },
+  {
+    q: `Which phrase is a correct noun group?`,
+    o: ["A red beautiful car", "A beautiful red car", "Beautiful a car red", "Car a red beautiful"],
+    a: 0
+  },
+  {
+    q: `The word "teacher" belongs to ....`,
+    o: ["Verb", "Adjective", "Noun", "Adverb"],
+    a: 2
+  },
+  {
+    q: `Which of the following is a noun group?`,
+    o: ["Running fast", "The big black dog", "She sings beautifully", "Quickly and silently"],
+    a: 1
+  },
+  {
+    q: `The students clean the classroom every day. The passive form is ....`,
+    o: ["The classroom cleaned every day by the students.", "The classroom is cleaned every day by the students.", "The classroom was cleaned every day by the students.", "The classroom are cleaned every day by the students."],
+    a: 1
+  },
+  {
+    q: `Rina writes a letter. The passive form is ....`,
+    o: ["A letter was written by Rina.", "A letter is written by Rina.", "A letter are written by Rina.", "A letter is writing by Rina."],
+    a: 1
+  },
+  {
+    q: `The book ... by John yesterday.`,
+    o: ["is read", "are read", "was read", "were read"],
+    a: 2
+  },
+  {
+    q: `The classroom is cleaned by the students. The active form is ....`,
+    o: ["The students cleaned the classroom every day.", "The students clean the classroom every day.", "The students are cleaned the classroom every day.", "The students cleans the classroom every day."],
+    a: 1
+  },
+  {
+    q: `I always brush my teeth ... I go to bed.`,
+    o: ["after", "before", "because", "but"],
+    a: 1
+  },
+  {
+    q: `We had dinner ... we watched television.`,
+    o: ["before", "because", "after", "although"],
+    a: 0
+  },
+  {
+    q: `My mother went shopping ... she finished cooking.`,
+    o: ["before", "after", "because", "and"],
+    a: 1
+  },
+  {
+    q: `Wash your hands … you eat dinner.`,
+    o: ["after", "and", "before", "or"],
+    a: 2
+  },
+  {
+    q: `My father called me _____ I was studying.`,
+    o: ["while", "after", "when", "because"],
+    a: 0
+  },
+  {
+    q: `_____ the teacher was explaining the lesson, the students were listening carefully.`,
+    o: ["When", "While", "Before", "After"],
+    a: 0
+  },
+  {
+    q: `I was taking a bath. The phone rang.`,
+    o: ["I was taking a bath while the phone rang.", "I was taking a bath when the phone rang.", "I was taking a bath because the phone rang.", "I was taking a bath before the phone rang."],
+    a: 1
+  },
+  {
+    q: `She … to music when I called her.`,
+    o: ["listens", "listened", "was listened", "were listened"],
+    a: 2
+  },
+  {
+    q: `While she … TV, her mother was cooking.`,
+    o: ["watched", "was watching", "Watches", "is watching"],
+    a: 0
+  },
+  {
+    q: `Where … you yesterday?`,
+    o: ["was", "were", "are", "is"],
+    a: 1
+  },
+  {
+    q: `I … born in 2000.`,
+    o: ["was", "were", "am", "are"],
+    a: 0
+  },
+  {
+    q: `They ... at school last Monday.`,
+    o: ["was", "were", "is", "am"],
+    a: 1
+  },
+  {
+    q: `She ... sick two days ago.`,
+    o: ["were", "are", "was", "is"],
+    a: 1
+  },
+  {
+    q: `Andi said, "I go to school every day."`,
+    o: ["Andi said that he went to school every day.", "Andi said that he goes to school every day.", "Andi said that I went to school every day.", "Andi said that he going to school every day."],
+    a: 0
+  },
+  {
+    q: `Father said, "I can swim."\nThe correct indirect speech is ....`,
+    o: ["Father said that he can swim.", "Father said that he could swim.", "Father said that he swims.", "Father said that he will swim."],
+    a: 1
+  },
+  {
+    q: `He said that he would come the next day.`,
+    o: [`He said, "I will come tomorrow."`, `He said, "I would come yesterday."`, `He said, "He will come tomorrow."`, `He said, "I come tomorrow."`],
+    a: 0
+  },
+  {
+    q: `Rina said that she liked music.`,
+    o: [`Rina said, "She likes music."`, `Rina said, "I like music."`, `Rina said, "I liked music."`, `Rina said, "I am like music.”`],
+    a: 1
+  },
+  {
+    q: `What do you say when you want to know the price of a book?`,
+    o: ["How are you?", "How much is this book?", "Where is the book?", "What is your name?"],
+    a: 1
+  },
+  {
+    q: `The correct expression to ask the price of shoes is ....`,
+    o: ["How many shoes do you have?", "Where do you buy shoes?", "How much are these shoes?", "What color are the shoes?"],
+    a: 2
+  },
+  {
+    q: `Which one is the correct expression of giving the price?`,
+    o: ["How much does it cost?", "How much are they?", "It costs Rp50,000.", "How much is it?"],
+    a: 2
+  },
+  {
+    q: `Customer : "How much does this watch cost?"\nSeller : "It costs Rp200,000."\nThe watch costs ....`,
+    o: ["Two thousand rupiahs", "Twenty thousand rupiahs", "Two hundred thousand rupiahs", "Two million rupiahs"],
+    a: 2
+  }
+];
+
+
+let index=0;
+let jawaban=[];
+let waktu=120*60;
+let timer;
+let jumlahPelanggaran = 0; // Variabel baru untuk menghitung pindah tab
+
+function mulaiUjian(){
+if(document.getElementById("nama").value==""){alert("Nama wajib diisi!");return;}
+document.getElementById("welcome").classList.add("hidden");
+document.getElementById("exam").classList.remove("hidden");
+buatNomor();
+tampilSoal();
+mulaiTimer();
+}
+
+function buatNomor(){
+let html="";
+soal.forEach((s,i)=>{
+html+=`<button onclick="lompat(${i})" id="btn${i}">${i+1}</button>`;
+});
+document.getElementById("nomorSoal").innerHTML=html;
+}
+
+function tampilSoal(){
+document.querySelectorAll(".sidebar button")
+.forEach(btn=>{
+btn.style.background="#e0e0e0";
+});
+
+document.getElementById("btn"+index)
+.style.background="orange";
+document.getElementById("soalText").innerText=soal[index].q;
+let html="";
+soal[index].o.forEach((opsi,i)=>{
+html+=`<div class="option">
+<input type="radio" name="jawab" value="${i}"
+${jawaban[index]==i?"checked":""}
+onchange="simpan(${i})"> ${opsi}
+</div>`;
+});
+document.getElementById("opsi").innerHTML=html;
+}
+
+function simpan(val){
+jawaban[index]=val;
+document.getElementById("btn"+index).classList.add("answered");
+}
+
+function next(){if(index<soal.length-1){index++;tampilSoal();}}
+function prev(){if(index>0){index--;tampilSoal();}}
+function lompat(i){index=i;tampilSoal();}
+
+function mulaiTimer(){
+
+timer=setInterval(()=>{
+
+waktu--;
+
+let m = Math.floor(waktu / 60);
+let d = waktu % 60;
+
+document.getElementById("time").innerText =
+m + ":" + (d < 10 ? "0" + d : d);
+
+if(waktu <= 0){
+
+clearInterval(timer);
+
+alert("Waktu ujian habis!");
+
+selesai();
+
+}
+
+},1000);
+
+}
+function selesai(){
+    clearInterval(timer);
+
+    // HITUNG JAWABAN BENAR
+    let skorBenar = 0;
+    soal.forEach((s, i) => {
+        if(jawaban[i] == s.a){
+            skorBenar++;
+        }
+    });
+
+    // SKOR 0-100
+    let skorAwal = Math.round((skorBenar / soal.length) * 100);
+
+    // HITUNG PENGURANGAN & NILAI AKHIR
+    let pengurangan = jumlahPelanggaran * 1;
+    let skorAkhir = skorAwal - pengurangan;
+
+    if(skorAkhir < 0){
+        skorAkhir = 0;
+    }
+
+    // DATA PESERTA
+    let namaPeserta = document.getElementById("nama").value;
+    let kelasPeserta = document.getElementById("kelas").value;
+    let nomerTes = document.getElementById("nomertes").value;
+
+    // TAMPILKAN HASIL DI LAYAR
+    document.getElementById("exam").classList.add("hidden");
+    document.getElementById("hasil").classList.remove("hidden");
+
+    let pesanHasil = `
+    Nomor Tes : ${nomerTes}<br>
+    Nama : ${namaPeserta}<br>
+    Kelas : ${kelasPeserta}<br><br>
+    Benar : ${skorBenar} dari ${soal.length}<br>
+    Nilai Awal : ${skorAwal}<br>
+    Pelanggaran : ${jumlahPelanggaran}x (-${pengurangan})<br><br>
+    Nilai Akhir : <b>${skorAkhir}</b>
+    `;
+
+    document.getElementById("nilai").innerHTML = pesanHasil;
+
+    // KIRIM LENGKAP KE GOOGLE SHEETS
+    kirimKeGoogleSheets(
+        nomerTes,
+        namaPeserta,
+        kelasPeserta,
+        skorAwal,
+        pengurangan,
+        skorAkhir
+    );
+}
+
+function kirimKeGoogleSheets(nomertes, nama, kelas, nilaiAwal, pengurangan, nilaiAkhir) {
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbxnGI1qerrgwuxtVL2e8Mh-qxEdBIKBfzhgonQW0Zbvpa0HWokSzUp-i59U_Fp0EcVD/exec';
+    
+    const data = new URLSearchParams();
+    data.append('nomertes', nomertes);
+    data.append('nama', nama);
+    data.append('kelas', kelas);
+    data.append('nilai_awal', nilaiAwal);
+    data.append('pengurangan', pengurangan);
+    data.append('nilai_akhir', nilaiAkhir);
+
+    fetch(scriptURL, { 
+        method: 'POST', 
+        body: data,
+        mode: 'no-cors'
+    })
+    .then(() => {
+        console.log("Data terkirim ke Spreadsheet!");
+    })
+    .catch(error => {
+        console.error('Gagal mengirim!', error);
+        alert("Koneksi bermasalah, skor mungkin tidak tersimpan.");
+    });
+}
+
+function keluar(){
+document.body.innerHTML="<h2 style='text-align:center;margin-top:100px;'>Anda telah keluar dari ujian.</h2>";
+}
+
+// Deteksi jika user pindah tab atau minimize browser
+document.addEventListener("visibilitychange", function() {
+    if (document.hidden) {
+        // Ini dieksekusi saat user meninggalkan tab
+        jumlahPelanggaran++;
+        alert("WARNING: Anda dilarang membuka tab lain! Nilai Anda dikurangi 1. Pelanggaran: " + jumlahPelanggaran);
+    }
+});
+
+</script>
+</body>
+</html>
